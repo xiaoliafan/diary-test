@@ -1,0 +1,17 @@
+.DS_Store
+.env
+.idea/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage*
+htmlcov/
+reports/allure/**
+reports/allure-report/**
+reports/interface-coverage/**
+reports/code-coverage/**
+reports/framework-coverage/**
+reports/ui/**
+!reports/**/.gitkeep

@@ -1,0 +1,80 @@
+name: diary-automation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  api-mock:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: diary-test/pyproject.toml
+      - run: pip install -e "./diary-test"
+      - run: ./ci/run_api_mock.sh
+        working-directory: diary-test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: api-mock-reports
+          path: diary-test/reports
+
+  api-and-ui-real:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+          MYSQL_DATABASE: diary_platform
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=20
+    env:
+      DB_URL: "jdbc:mysql://127.0.0.1:3306/diary_platform?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&createDatabaseIfNotExist=true"
+      DB_USER: root
+      DB_PASSWORD: ""
+      PORT: "8080"
+      DIARY_ENV: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: diary-test/pyproject.toml
+      - run: mvn -q package
+      - run: nohup java -jar target/diary-platform-1.0.0.jar > target/ci-server.log 2>&1 &
+      - run: |
+          for i in $(seq 1 30); do
+            curl -fsS "http://127.0.0.1:8080/api/diaries?page=1&pageSize=1" && exit 0
+            sleep 2
+          done
+          exit 1
+      - run: pip install -e "./diary-test[ui]"
+      - run: python -m playwright install --with-deps chromium
+        working-directory: diary-test
+      - run: ./ci/run_api_real.sh
+        working-directory: diary-test
+      - run: ./ci/run_ui.sh
+        working-directory: diary-test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: real-reports
+          path: diary-test/reports

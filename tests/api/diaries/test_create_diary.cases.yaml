@@ -1,0 +1,55 @@
+cases:
+  - name: create_diary_success
+    description: 创建日记并通过返回值完成字段、类型和 ID 提取
+    method: POST
+    path: /api/diaries
+    operation_id: createDiary
+    response_model: api.models.responses.DiaryResponse
+    json:
+      submitter: ${submitter}
+      content: ${content}
+    expected_status: 201
+    extract:
+      - name: diary_id
+        jsonpath: $.id
+    assertions:
+      - path: $.submitter
+        operator: eq
+        expected: ${submitter}
+      - path: $.content
+        operator: contains
+        expected: ${content}
+      - path: $.id
+        operator: gt
+        expected: 0
+      - path: $.submitTime
+        operator: type_is
+        expected: int
+  - name: create_diary_rejects_empty_submitter
+    description: 提交人为空时返回 400
+    method: POST
+    path: /api/diaries
+    operation_id: createDiary
+    response_model: api.models.responses.ErrorResponse
+    json:
+      submitter: ""
+      content: 自动化创建内容
+    expected_status: 400
+    assertions:
+      - path: $.error
+        operator: contains
+        expected: 不能为空
+  - name: create_diary_rejects_empty_content
+    description: 内容为空时返回 400
+    method: POST
+    path: /api/diaries
+    operation_id: createDiary
+    response_model: api.models.responses.ErrorResponse
+    json:
+      submitter: 自动化用户
+      content: ""
+    expected_status: 400
+    assertions:
+      - path: $.error
+        operator: contains
+        expected: 不能为空

@@ -1,0 +1,10 @@
+api:
+  base_url: ${DIARY_STAGING_API_BASE_URL}
+
+ui:
+  base_url: ${DIARY_STAGING_UI_BASE_URL}
+  headless: true
+
+mock:
+  port: 18082
+

@@ -1,0 +1,8 @@
+accounts:
+  - username: diary_user_01
+    password: replace-me
+    enabled: false
+  - username: diary_user_02
+    password: replace-me
+    enabled: false
+

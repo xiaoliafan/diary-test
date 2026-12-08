@@ -1,0 +1,67 @@
+cases:
+  - name: list_diaries_by_submitter
+    description: 按提交人查询并校验分页结构与目标记录
+    method: GET
+    path: /api/diaries
+    operation_id: listDiaries
+    response_model: api.models.responses.DiaryPageResponse
+    params:
+      page: 1
+      pageSize: 10
+      submitter: ${submitter}
+    expected_status: 200
+    extract:
+      - name: listed_diary_id
+        jsonpath: $.items[0].id
+    assertions:
+      - path: $.page
+        operator: eq
+        expected: 1
+      - path: $.pageSize
+        operator: eq
+        expected: 10
+      - path: $.total
+        operator: gte
+        expected: 1
+      - path: $.items[0].submitter
+        operator: eq
+        expected: ${submitter}
+      - path: $.items[0].content
+        operator: eq
+        expected: ${content}
+  - name: list_diaries_accepts_page_size_limit
+    description: pageSize 等于 100 时正常返回
+    method: GET
+    path: /api/diaries
+    operation_id: listDiaries
+    response_model: api.models.responses.DiaryPageResponse
+    params:
+      page: 1
+      pageSize: 100
+      submitter: ${submitter}
+    expected_status: 200
+    extract:
+      - name: listed_diary_id
+        jsonpath: $.items[0].id
+    assertions:
+      - path: $.pageSize
+        operator: eq
+        expected: 100
+  - name: list_diaries_clamps_page_size_above_limit
+    description: pageSize 超过 100 时按 100 返回
+    method: GET
+    path: /api/diaries
+    operation_id: listDiaries
+    response_model: api.models.responses.DiaryPageResponse
+    params:
+      page: 1
+      pageSize: 101
+      submitter: ${submitter}
+    expected_status: 200
+    extract:
+      - name: listed_diary_id
+        jsonpath: $.items[0].id
+    assertions:
+      - path: $.pageSize
+        operator: eq
+        expected: 100

@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "moto-diary-test"
+version = "0.1.0"
+description = "Automation test project for the MotoTest diary platform"
+requires-python = ">=3.11"
+dependencies = [
+    "allure-pytest>=2.13,<3.0",
+    "jsonpath-ng>=1.6,<2.0",
+    "pydantic>=2.7,<3.0",
+    "pydantic-settings>=2.4,<3.0",
+    "pytest>=8.0,<9.0",
+    "PyYAML>=6.0,<7.0",
+    "requests>=2.32,<3.0",
+    "responses>=0.25,<1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "coverage>=7.6,<8.0",
+    "diff-cover>=9.0,<10.0",
+]
+ui = [
+    "playwright>=1.55,<1.56",
+]
+
+[project.scripts]
+diary-api-coverage = "scripts.api_coverage:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["api*", "framework*", "mocks*", "scripts*", "ui*"]
+
+[tool.pytest.ini_options]
+testpaths = [
+    "tests/api",
+    "tests/test_assertions.py",
+    "tests/test_contract_sync.py",
+]
+pythonpath = ["."]
+addopts = "-ra -q --strict-markers"
+markers = [
+    "api: HTTP API automation tests",
+    "ui: Playwright UI automation tests",
+    "smoke: fast end-to-end smoke checks",
+]

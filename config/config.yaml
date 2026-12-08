@@ -1,0 +1,29 @@
+env: dev
+mode: real
+
+api:
+  base_url: http://127.0.0.1:8080
+  mock_base_url: http://mock.local
+  timeout_seconds: 10
+  verify_ssl: true
+
+ui:
+  base_url: http://127.0.0.1:8080
+  browser: chromium
+  browser_channel: ""
+  executable_path: ""
+  headless: true
+  window_width: 1440
+  window_height: 1000
+  timeout_seconds: 10
+
+mock:
+  host: 127.0.0.1
+  port: 18080
+
+reports:
+  root: reports
+  allure_dir: reports/allure
+  ui_dir: reports/ui
+  interface_coverage_dir: reports/interface-coverage
+  contract_path: contract/openapi.yaml

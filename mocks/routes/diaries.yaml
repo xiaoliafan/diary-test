@@ -1,0 +1,21 @@
+routes:
+  - method: GET
+    path: /api/diaries
+    operation_id: listDiaries
+    handler: list_diaries
+  - method: POST
+    path: /api/diaries
+    operation_id: createDiary
+    handler: create_diary
+  - method: GET
+    path: /api/diaries/{id}
+    operation_id: getDiary
+    handler: get_diary
+  - method: PUT
+    path: /api/diaries/{id}
+    operation_id: updateDiary
+    handler: update_diary
+  - method: DELETE
+    path: /api/diaries/{id}
+    operation_id: deleteDiary
+    handler: delete_diary

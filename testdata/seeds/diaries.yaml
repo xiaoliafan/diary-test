@@ -1,0 +1,6 @@
+diaries:
+  - submitter: Mock张伟
+    content: Mock 种子日记，用于接口和 UI 联调
+  - submitter: Mock李娜
+    content: Playwright UI Mock 流程数据
+
